@@ -1,0 +1,50 @@
+# Phase 1: ASR-only, Zipformer-inspired encoder, hybrid CR-CTC + attention.
+# ~29M params at vocab_size=5000. See README.md.
+
+tokenizer_model: configs/tokenizer.model
+
+data_root: data
+train_splits: [train-clean-100] # switch to [train-clean-100, train-clean-360, train-other-500] for the full 960h
+dev_splits: [dev-clean]
+
+batch_size: 16
+num_workers: 4
+
+lr: 3.0e-4
+weight_decay: 0.01
+warmup_steps: 2500
+epochs: 40
+grad_clip: 5.0
+use_amp: true
+
+log_every: 50
+val_every: 1000
+save_every: 1000
+checkpoint_dir: checkpoints
+log_dir: logs
+
+model:
+  blank_id: 0
+  pad_id: 0
+  n_mels: 80
+  d_model: 256
+  conv_channels: 128
+  encoder_nhead: 4
+  encoder_d_ff: 1024
+  conv_kernel: 15
+  stage_layers: [2, 3, 4, 3, 2] # full-res, half-res, bottleneck(quarter-res), half-res, full-res
+  downsample_factors: [2, 2]
+  encoder_dropout: 0.1
+  decoder_nhead: 4
+  decoder_d_ff: 1024
+  decoder_num_layers: 4
+  decoder_dropout: 0.1
+  ctc_weight: 0.3
+  attn_weight: 0.7
+  cr_loss_weight: 0.2
+  sample_rate: 16000
+  specaugment:
+    freq_mask_param: 27
+    time_mask_param: 100
+    num_freq_masks: 2
+    num_time_masks: 2

@@ -1,0 +1,7 @@
+data
+logs
+checkpoints
+.venv
+configs/tokenizer_corpus.txt
+configs/tokenizer.vocab
+configs/tokenizer.model
